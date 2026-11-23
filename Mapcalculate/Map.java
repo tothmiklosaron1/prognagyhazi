@@ -14,7 +14,7 @@ public class Map {
     private Coordinate pacManCoordinate;
     private Coordinate ghostSpawnCoordinate;
     private int dots;
-    private final int SIZE = 21;
+    static final int SIZE = 21;
 
     public Map(Spaces[][] map, Coordinate pacManCoordinate, Coordinate ghostSpawnCoordinate, int dots) {
         this.pacManCoordinate = pacManCoordinate;
@@ -38,7 +38,9 @@ public class Map {
     public Spaces[][] getMap() {
         return map;
     }
-
+    public Spaces getSpace(Coordinate coor){
+        return map[coor.getRow()][coor.getColumn()];
+    }
     public Coordinate getPacManCoordinate() {
         return pacManCoordinate;
     }
@@ -56,5 +58,13 @@ public class Map {
     }
     public int getSIZE(){
         return SIZE;
+    }
+    public boolean isWalkable(Coordinate coor){
+        if(this.getSpace(coor)==Spaces.WALL || this.getSpace(coor)==Spaces.GHOSTDOOR){
+            return false;
+        }
+        else{
+            return true;
+        }
     }
 }
