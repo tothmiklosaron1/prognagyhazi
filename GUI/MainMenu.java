@@ -1,15 +1,12 @@
 package GUI;
 
 import java.awt.*;
-import java.awt.event.*;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 
-import java.awt.event.*;
 
 public class MainMenu {
-    public MainMenu() {
+    public MainMenu() throws Exception {
         JFrame pacMan = new JFrame("PacMan");
         pacMan.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 

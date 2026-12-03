@@ -1,22 +1,23 @@
 package Mapcalculate;
 
-enum Spaces {
-    WALL,
-    DOT,
-    EMPTY,
-    GHOSTDOOR,
-    SPEED_BOOST,
-    CLEAR_BOOST
-}
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 
-public class Map {
+import java.io.FileOutputStream;
+import java.io.ObjectOutputStream;
+public class Map implements Serializable {
+   
     private Spaces[][] map;
     private Coordinate pacManCoordinate;
     private Coordinate ghostSpawnCoordinate;
     private int dots;
     static final int SIZE = 21;
+    
 
-    public Map(Spaces[][] map, Coordinate pacManCoordinate, Coordinate ghostSpawnCoordinate, int dots) {
+    public Map(Coordinate pacManCoordinate, Coordinate ghostSpawnCoordinate, int dots) {
         this.pacManCoordinate = pacManCoordinate;
         this.ghostSpawnCoordinate = ghostSpawnCoordinate;
         map = new Spaces[SIZE][SIZE];
@@ -28,10 +29,10 @@ public class Map {
         this.dots = dots;
     }
 
-    public void setMap(Spaces[][] map, Coordinate pacManCoordinate, Coordinate ghostSpawnCoordinate, int dots) {
-        this.pacManCoordinate = pacManCoordinate;
-        this.ghostSpawnCoordinate = ghostSpawnCoordinate;
+    public void setMap(Spaces[][] map) {
         this.map = map;
+    }
+    public void setDots(int dots){
         this.dots=dots;
     }
 
@@ -54,7 +55,7 @@ public class Map {
     }
 
     public boolean hasWon(){
-        return dots>0 ? false:true;
+        return dots<=0;
     }
     public int getSIZE(){
         return SIZE;
@@ -67,4 +68,27 @@ public class Map {
             return true;
         }
     }
+    public static Map loadFile(boolean isDefault) throws Exception{
+        FileInputStream file;
+        if(isDefault){
+             file=new FileInputStream("default.txt");
+        }
+        else{   
+             file=new FileInputStream("edited.txt");
+        }
+        ObjectInputStream in=new ObjectInputStream(file);
+        
+        Map ret = (Map) in.readObject();
+        file.close();
+        in.close();
+        return ret;
+    }
+    public void saveFile(boolean isDefault) throws IOException {
+    String fileName = isDefault ? "default.txt" : "edited.txt";
+
+    try (ObjectOutputStream out =
+             new ObjectOutputStream(new FileOutputStream(fileName))) {
+        out.writeObject(this);
+    }
+}
 }

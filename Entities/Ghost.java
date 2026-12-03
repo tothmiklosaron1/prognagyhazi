@@ -1,5 +1,10 @@
 package Entities;
 
+import Mapcalculate.Coordinate;
 public class Ghost extends Entity{
-    boolean isMoving;
+    int id;
+    public Ghost(int Id, Coordinate coord){
+        this.id=Id;
+        super(coord);
+    }
 }

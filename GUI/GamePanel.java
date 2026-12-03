@@ -5,8 +5,14 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.*;
 
-import Entities.Pacman;
-import Entities.Entity;
+import java.util.ArrayList;
+import java.util.List;
+
+import Entities.*;
+import Mapcalculate.Coordinate;
+import Mapcalculate.Map;
+import Mapcalculate.Pathmap;
+import Mapcalculate.Spaces;
 
 enum Directions {
     UP,
@@ -20,39 +26,66 @@ public class GamePanel extends JPanel {
     private static int SQUARE_SIZE = 20; // in pixels
     private static int BOARD_SIZE = 21; // the widht and height of the board in squares
     Pacman pacman;
-    Directions dir;
+    private Directions dir = Directions.STILL;
+    private Map map;
+    private List<Ghost> ghosts;
+    private Pathmap pmap;
 
     private final Timer movementTimer = new Timer(150, new ActionListener() {
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        switch (dir) {
-            case UP:    turn(-1, 0); break;
-            case DOWN:  turn(1, 0);  break;
-            case LEFT:  turn(0, -1); break;
-            case RIGHT: turn(0, 1);  break;
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            switch (dir) {
+                case UP:
+                    turn(-1, 0);
+                    break;
+                case DOWN:
+                    turn(1, 0);
+                    break;
+                case LEFT:
+                    turn(0, -1);
+                    break;
+                case RIGHT:
+                    turn(0, 1);
+                    break;
+                default:
+            }
+            
+
+
+            repaint();
         }
-    }
-});
-    GamePanel() {
+    });
+
+    GamePanel() throws Exception {
         pacman = new Pacman();
-        setKeyUp("W", -1, 0);
-        setKeyUp("A", 0, -1);
-        setKeyUp("S", 1, 0);
-        setKeyUp("D", 0, 1);
+        map = new Map(new Coordinate(1, 1), new Coordinate(0, 0), 100);
+        map=map.loadFile(true);
+        ghosts=new ArrayList<>();
+        ghosts.add(new Ghost(1,new Coordinate(1, 1)));
+        ghosts.add(new Ghost(2, new Coordinate(1, 1)));
+        pmap=new Pathmap(map);
+        setKeyUp("W", Directions.UP);
+        setKeyUp("A", Directions.LEFT);
+        setKeyUp("S", Directions.DOWN);
+        setKeyUp("D", Directions.RIGHT);    
 
-        setKeyUp("UP", -1, 0);
-        setKeyUp("LEFT", 0, -1);
-        setKeyUp("DOWN", 1, 0);
-        setKeyUp("RIGHT", 0, 1);
+        setKeyUp("UP", Directions.UP);
+        setKeyUp("LEFT", Directions.LEFT);
+        setKeyUp("DOWN", Directions.DOWN);
+        setKeyUp("RIGHT", Directions.RIGHT);
 
     }
 
-    private void setKeyUp(String key, int rowDelta, int columnDelta) {
+    private void setKeyUp(String key, Directions newDir) {
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), key);
 
         getActionMap().put(key, new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
-                turn(rowDelta, columnDelta);
+                dir = newDir;
+
+                if (!movementTimer.isRunning()) {
+                    movementTimer.start();
+                }
             }
         });
     }
@@ -61,11 +94,10 @@ public class GamePanel extends JPanel {
         int newPacManRow = pacman.getCoord().getRow() + rowDelta;
         int newPacManColumn = pacman.getCoord().getColumn() + columnDelta;
 
-        if (newPacManRow < 0 || newPacManRow >= BOARD_SIZE || newPacManColumn < 0 || newPacManColumn >= BOARD_SIZE) {
+        if (newPacManRow < 0 || newPacManRow >= BOARD_SIZE || newPacManColumn < 0 || newPacManColumn >= BOARD_SIZE && map.isWalkable(new Coordinate(newPacManRow, newPacManColumn))) {
             return;
         }
         pacman.setCoord(newPacManRow, newPacManColumn);
-        repaint();
     }
 
     @Override
@@ -77,11 +109,45 @@ public class GamePanel extends JPanel {
         g.setColor(Color.black);
         g.fillRect(0, 0, BOARD_PIXEL_SIZE, BOARD_PIXEL_SIZE);
 
-        g.setColor(Color.blue);
-        g.fillRect(0, 1 * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
+        for (int i = 0; i < map.getSIZE(); i++) {
+            for (int y = 0; y < map.getSIZE(); y++) {
+                switch (map.getMap()[i][y]) {
+                    case WALL:
+                        g.setColor(Color.BLUE);
+                        g.fillRect(i * SQUARE_SIZE, y * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
+                        break;
+                    case DOT:
+                        g.setColor(Color.YELLOW);
+                        int dotSize=SQUARE_SIZE/10;
+                        int distance=(SQUARE_SIZE-dotSize)/2;
+                        g.fillOval(i * SQUARE_SIZE+distance, y * SQUARE_SIZE + distance, SQUARE_SIZE / 10, SQUARE_SIZE / 10);
+                        break;
+                    case EMPTY:
+                        break;
+                    case GHOSTDOOR:
+                        g.setColor(Color.PINK);
+                        g.fillRect(i * SQUARE_SIZE, y * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
+                        break;
+                    case SPEED_BOOST:
+                        g.setColor(Color.RED);
+                        g.fillRect(i * SQUARE_SIZE, y * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
+                        break;
+                    case CLEAR_BOOST:
+                        g.setColor(Color.GREEN);
+                        g.fillRect(i * SQUARE_SIZE, y * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
 
         g.setColor(Color.yellow);
         g.fillOval(pacman.getCoord().getColumn() * SQUARE_SIZE, pacman.getCoord().getRow() * SQUARE_SIZE, SQUARE_SIZE,
                 SQUARE_SIZE);
+    }
+
+    private Coordinate nextGhostSquare(int ghostId){
+        return new Coordinate(0, 0);
     }
 }

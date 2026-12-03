@@ -6,15 +6,17 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Queue;
+import java.util.Arrays;
 
 public class Pathmap {
     private Map map;
     private Integer[][] integerMap;
     Graph graph;
 
-    Pathmap(Map map, Graph graph) {
+    public Pathmap(Map map) {
         this.map = map;
-        this.graph = graph;
+        graph=new Graph();
+        this.fillGraph();
         integerMap = new Integer[map.SIZE][map.SIZE];
         for (int i = 0; i < Map.SIZE; i++) {
             for (int y = 0; y < Map.SIZE; y++) {
@@ -23,90 +25,84 @@ public class Pathmap {
         }
     }
 
-    void setintegerMap() {
-        java.util.Map<Coordinate, List<Coordinate>> neighbours = new HashMap<>();
-        for (List<Coordinate> list : graph.getneighbourList()) {
-            neighbours.put(list.get(0), list.subList(1, list.size()));
+    public void setintegerMap(Coordinate pacmanPosition) {
+        for (Integer[] row : integerMap) {
+            Arrays.fill(row, -1);
         }
 
-        Queue<Coordinate> row = new ArrayDeque<>();
-        integerMap[map.getPacManCoordinate().getRow()][map.getPacManCoordinate().getColumn()] = 0;
-        row.add(map.getPacManCoordinate());
+        java.util.Map<Coordinate, List<Coordinate>> neighbours = new HashMap<>();
+        for (List<Coordinate> list : graph.getneighbourList()) {
+            Coordinate node = list.get(0);
+            neighbours.put(node, list.subList(1, list.size()));
+        }
 
-        while (!row.isEmpty()) {
-            Coordinate current = row.remove();
+        Queue<Coordinate> queue = new ArrayDeque<>();
+        integerMap[pacmanPosition.getRow()][pacmanPosition.getColumn()] = 0;
+        queue.add(pacmanPosition);
+
+        while (!queue.isEmpty()) {
+            Coordinate current = queue.remove();
             int distance = integerMap[current.getRow()][current.getColumn()];
 
             for (Coordinate neighbour : neighbours.getOrDefault(current, Collections.emptyList())) {
-                int neighbourRow = neighbour.getRow();
-                int neighbourColumn = neighbour.getColumn();
+                int row = neighbour.getRow();
+                int column = neighbour.getColumn();
 
-                if (integerMap[neighbourRow][neighbourColumn] == -1) {
-                    integerMap[neighbourRow][neighbourColumn] = distance + 1;
-                    row.add(neighbour);
+                if (integerMap[row][column] == -1) {
+                    integerMap[row][column] = distance + 1;
+                    queue.add(neighbour);
                 }
             }
         }
     }
-    void fillGraph(){
-        List<Coordinate> nodeList=new ArrayList<>();
-        for(int i=0;i<map.SIZE;i++){
-            for(int y=0;y<map.SIZE;y++){
-                Coordinate current=new Coordinate(i, y);
+
+    private void fillGraph() {
+        List<Coordinate> nodeList = new ArrayList<>();
+        for (int i = 0; i < map.SIZE; i++) {
+            for (int y = 0; y < map.SIZE; y++) {
+                Coordinate current = new Coordinate(i, y);
                 if (map.isWalkable(current)) {
                     nodeList.add(current);
                 }
-                
+
             }
         }
         graph.setNodes(nodeList);
-        for(int i=0;i<map.SIZE;i++){
-            for(int y=0;y<map.SIZE;y++){
-                Coordinate current=new Coordinate(i, y);
+        for (int i = 0; i < map.SIZE; i++) {
+            for (int y = 0; y < map.SIZE; y++) {
+                Coordinate current = new Coordinate(i, y);
                 if (map.isWalkable(current)) {
                     graph.fillSpecificNode(current, neighboursFill(current));
                 }
-                
+
             }
         }
     }
-    List<Coordinate> neighboursFill(Coordinate current){
-        List<Coordinate> ret=new ArrayList<>();
-        for(int i=-1;i<2;i++){
-            Coordinate temp=new Coordinate(current.getRow()-1, current.getColumn()+i);
-            if(isIn(current.getRow()-1,current.getColumn()+i)) {
-                if (map.isWalkable(temp)) {
-                    ret.add(temp);
+
+    private List<Coordinate> neighboursFill(Coordinate current) {
+        int[][] directions = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
+        List<Coordinate> neighbours = new ArrayList<>();
+
+        for (int[] direction : directions) {
+            int row = current.getRow() + direction[0];
+            int column = current.getColumn() + direction[1];
+
+            if (isIn(row, column)) {
+                Coordinate neighbour = new Coordinate(row, column);
+                if (map.isWalkable(neighbour)) {
+                    neighbours.add(neighbour);
                 }
             }
         }
-        Coordinate temp0=new Coordinate(current.getRow(), current.getColumn()-1);
-        if(isIn(current.getRow(),current.getColumn()-1) ){
-                if (map.isWalkable(temp0)) {
-                    ret.add(temp0);
-                }
-        }
-        Coordinate temp1=new Coordinate(current.getRow(), current.getColumn()+1);
-        if(isIn(current.getRow(),current.getColumn()+1) ){
-                if (map.isWalkable(temp1)) {
-                    ret.add(temp1);
-                }
-        }
-        for(int i=-1;i<2;i++){
-            Coordinate temp=new Coordinate(current.getRow()+1, current.getColumn()+i);
-            if(isIn(current.getRow()+1,current.getColumn()+i) ){
-                if (map.isWalkable(temp)) {
-                    ret.add(temp);
-                }
-            }
-        }
-        return ret;
+
+        return neighbours;
     }
-    boolean isIn(int row, int column){
-        if(row<0 || row>=map.SIZE){
+
+    private  boolean isIn(int row, int column) {
+        if (row < 0 || row >= map.SIZE) {
             return false;
         }
-        if(column<0 || row >=map.SIZE){
+        if (column < 0 || column >= map.SIZE) {
             return false;
         }
         return true;
