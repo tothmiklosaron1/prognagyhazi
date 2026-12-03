@@ -1,5 +1,5 @@
 package Entities;
 
-public class Ghost {
-    
+public class Ghost extends Entity{
+    boolean isMoving;
 }
