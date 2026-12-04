@@ -49,9 +49,15 @@ public class GamePanel extends JPanel {
                     break;
                 default:
             }
-            
 
-
+            pmap.setintegerMap(pacman.getCoord());
+            for (Ghost ghost : ghosts) {
+                Coordinate newGhostCoordinate = nextGhostSquare(ghost.getId());
+                ghost.setCoord(newGhostCoordinate.getRow(), newGhostCoordinate.getColumn());
+            }
+            if(isPacManSlimed() || map.getDots()==0){
+                System.exit(1);
+            }
             repaint();
         }
     });
@@ -59,15 +65,15 @@ public class GamePanel extends JPanel {
     GamePanel() throws Exception {
         pacman = new Pacman();
         map = new Map(new Coordinate(1, 1), new Coordinate(0, 0), 100);
-        map=map.loadFile(true);
-        ghosts=new ArrayList<>();
-        ghosts.add(new Ghost(1,new Coordinate(1, 1)));
-        ghosts.add(new Ghost(2, new Coordinate(1, 1)));
-        pmap=new Pathmap(map);
+        map = map.loadFile(true);
+        ghosts = new ArrayList<>();
+        ghosts.add(new Ghost(0, new Coordinate(5, 5)));
+        ghosts.add(new Ghost(1, new Coordinate(6, 6)));
+        pmap = new Pathmap(map);
         setKeyUp("W", Directions.UP);
         setKeyUp("A", Directions.LEFT);
         setKeyUp("S", Directions.DOWN);
-        setKeyUp("D", Directions.RIGHT);    
+        setKeyUp("D", Directions.RIGHT);
 
         setKeyUp("UP", Directions.UP);
         setKeyUp("LEFT", Directions.LEFT);
@@ -94,7 +100,8 @@ public class GamePanel extends JPanel {
         int newPacManRow = pacman.getCoord().getRow() + rowDelta;
         int newPacManColumn = pacman.getCoord().getColumn() + columnDelta;
 
-        if (newPacManRow < 0 || newPacManRow >= BOARD_SIZE || newPacManColumn < 0 || newPacManColumn >= BOARD_SIZE && map.isWalkable(new Coordinate(newPacManRow, newPacManColumn))) {
+        if (newPacManRow < 0 || newPacManRow >= BOARD_SIZE || newPacManColumn < 0 || newPacManColumn >= BOARD_SIZE
+                || !map.isWalkable(new Coordinate(newPacManRow, newPacManColumn))) {
             return;
         }
         pacman.setCoord(newPacManRow, newPacManColumn);
@@ -118,9 +125,10 @@ public class GamePanel extends JPanel {
                         break;
                     case DOT:
                         g.setColor(Color.YELLOW);
-                        int dotSize=SQUARE_SIZE/10;
-                        int distance=(SQUARE_SIZE-dotSize)/2;
-                        g.fillOval(i * SQUARE_SIZE+distance, y * SQUARE_SIZE + distance, SQUARE_SIZE / 10, SQUARE_SIZE / 10);
+                        int dotSize = SQUARE_SIZE / 10;
+                        int distance = (SQUARE_SIZE - dotSize) / 2;
+                        g.fillOval(i * SQUARE_SIZE + distance, y * SQUARE_SIZE + distance, SQUARE_SIZE / 10,
+                                SQUARE_SIZE / 10);
                         break;
                     case EMPTY:
                         break;
@@ -145,9 +153,94 @@ public class GamePanel extends JPanel {
         g.setColor(Color.yellow);
         g.fillOval(pacman.getCoord().getColumn() * SQUARE_SIZE, pacman.getCoord().getRow() * SQUARE_SIZE, SQUARE_SIZE,
                 SQUARE_SIZE);
+
+        g.setColor(Color.red);
+        g.fillOval(ghosts.get(0).getCoord().getColumn() * SQUARE_SIZE, ghosts.get(0).getCoord().getRow() * SQUARE_SIZE,
+                SQUARE_SIZE, SQUARE_SIZE);
+
+        g.setColor(Color.pink);
+        g.fillOval(ghosts.get(1).getCoord().getColumn() * SQUARE_SIZE, ghosts.get(1).getCoord().getRow() * SQUARE_SIZE,
+                SQUARE_SIZE, SQUARE_SIZE);
+
     }
 
-    private Coordinate nextGhostSquare(int ghostId){
-        return new Coordinate(0, 0);
+    // describes ghost ai
+    private Coordinate nextGhostSquare(int ghostId) {
+        // ghostid 0 checks the shortest path to pacman
+        if (ghostId == 0) {
+            Coordinate current = ghosts.get(0).getCoord();
+            Integer[][] distances = pmap.getIntMap();
+            int distance = distances[current.getRow()][current.getColumn()];
+
+            if (distance > 0) {
+                for (Coordinate neighbour : pmap.neighboursFill(current)) {
+                    int nextDistance = distances[neighbour.getRow()][neighbour.getColumn()];
+
+                    if (nextDistance == distance - 1) {
+                        return neighbour;
+                    }
+                }
+            }
+
+            return current;
+        }
+        // travels to a square which is 4 squares away from pacman and cuts him off
+        if (ghostId == 1) {
+            return nextPinkSquare();
+        }
+        throw new IllegalArgumentException("not good input");
+    }
+
+    private boolean isPacManSlimed() {
+        return pacman.getCoord().equals(ghosts.get(0).getCoord()) || pacman.getCoord().equals(ghosts.get(1).getCoord());
+    }
+
+    private Coordinate nextPinkSquare() {
+        Coordinate ghostCoordinate = ghosts.get(1).getCoord();
+        Coordinate pacManCoordinate = pacman.getCoord();
+        List<Coordinate> toPacMan = pmap.getGraph().findShortestPath(ghostCoordinate, pacManCoordinate);
+        int distanceToPacMan = toPacMan.size() - 1;
+
+        if (distanceToPacMan <= 2 || dir == Directions.STILL) {
+            return ghostCoordinate;
+        }
+        int columnDelta = 0;
+        int rowDelta = 0;
+        switch (dir) {
+            case UP:
+                rowDelta = 1;
+                break;
+            case LEFT:
+                columnDelta = -1;
+                break;
+            case DOWN:
+                rowDelta = -1;
+                break;
+            case RIGHT:
+                columnDelta = 1;
+                break;
+            default:
+                break;
+        }
+
+        for (int i = 1; i <= 4; i++) {
+            int row = pacManCoordinate.getRow() + i * rowDelta;
+            int column = pacManCoordinate.getColumn() + i * columnDelta;
+            Coordinate nextPacmanCoord = new Coordinate(row, column);
+
+            if (row < 0 || row >= BOARD_SIZE || column < 0 || column >= BOARD_SIZE
+                    || !map.isWalkable(new Coordinate(row, column))) {
+                break;
+            }
+            List<Coordinate> temp=pmap.getGraph().findShortestPath(ghostCoordinate, nextPacmanCoord);
+            if(temp.size()==1){
+                return ghostCoordinate;
+            }
+            if (temp.size()>1 && temp.size()-1<=i) {
+                return temp.get(1);
+            }
+
+        }
+        return toPacMan.get(1);
     }
 }

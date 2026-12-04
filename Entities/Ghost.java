@@ -7,4 +7,8 @@ public class Ghost extends Entity{
         this.id=Id;
         super(coord);
     }
+
+    public int getId(){
+        return  id;
+    }
 }

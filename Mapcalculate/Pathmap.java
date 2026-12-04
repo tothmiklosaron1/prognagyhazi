@@ -79,7 +79,7 @@ public class Pathmap {
         }
     }
 
-    private List<Coordinate> neighboursFill(Coordinate current) {
+    public List<Coordinate> neighboursFill(Coordinate current) {
         int[][] directions = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
         List<Coordinate> neighbours = new ArrayList<>();
 
@@ -106,5 +106,11 @@ public class Pathmap {
             return false;
         }
         return true;
+    }
+    public Integer[][] getIntMap(){
+        return integerMap;
+    }
+    public Graph getGraph(){
+        return graph;
     }
 }
