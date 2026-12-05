@@ -29,8 +29,8 @@ public class Map implements Serializable {
         this.dots = dots;
     }
 
-    public void setMap(Spaces[][] map) {
-        this.map = map;
+    public void setMapCoordinate(Coordinate coor, Spaces space) {
+        map[coor.getRow()][ coor.getColumn()]=space;
     }
     public void setDots(int dots){
         this.dots=dots;

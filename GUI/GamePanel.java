@@ -12,7 +12,7 @@ import Entities.*;
 import Mapcalculate.Coordinate;
 import Mapcalculate.Map;
 import Mapcalculate.Pathmap;
-import Mapcalculate.Spaces;
+
 
 enum Directions {
     UP,
@@ -62,10 +62,10 @@ public class GamePanel extends JPanel {
         }
     });
 
-    GamePanel() throws Exception {
+    GamePanel(boolean isDefaultMap) throws Exception {
         pacman = new Pacman();
         map = new Map(new Coordinate(1, 1), new Coordinate(0, 0), 100);
-        map = map.loadFile(true);
+        map = map.loadFile(isDefaultMap);
         ghosts = new ArrayList<>();
         ghosts.add(new Ghost(0, new Coordinate(5, 5)));
         ghosts.add(new Ghost(1, new Coordinate(6, 6)));

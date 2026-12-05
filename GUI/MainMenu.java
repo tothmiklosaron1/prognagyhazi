@@ -30,8 +30,9 @@ public class MainMenu {
         buttons.add(exit);
 
         menu.add(buttons);
-        GamePanel gamePanel=new GamePanel();
-        EditPanel editPanel=new EditPanel();
+        boolean isDefault=false;
+        GamePanel gamePanel=new GamePanel(isDefault);
+        EditPanel editPanel=new EditPanel(isDefault);
         main.add(menu,"menu");
         main.add(gamePanel, "gamePanel");
         main.add(editPanel, "editPanel");
