@@ -80,7 +80,7 @@ public class MainMenu {
             public void actionPerformed(ActionEvent e) {
                 try {
                     boolean isDefault = editPanel.checkIfDefaultMap();
-                    gamePanel = new GamePanel(isDefault);
+                    gamePanel = new GamePanel(isDefault, playBack);
                     gameScreen.add(gamePanel, 0);
                     card.show(main, "gameScreen");
                 } catch (Exception ex) {

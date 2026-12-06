@@ -39,6 +39,7 @@ public class GamePanel extends JPanel {
     private Image dotImage;
     private Image pacManImage;
 
+    private JButton playBack;
     private final Timer movementTimer = new Timer(250, new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
@@ -78,8 +79,11 @@ public class GamePanel extends JPanel {
                     speedBoostTicks = 30;
                     map.setMapCoordinate(pacManCoord, Spaces.EMPTY);
                 }
-                if (isPacManSlimed() || map.getDots() == 0) {
-                    System.exit(1);
+                if (map.getDots() == 0) {
+                    playBack.doClick();
+                }
+                if (isPacManSlimed()) {
+                    System.exit(0);
                 }
                 if (map.getSpace(pacman.getCoord()) == Spaces.SECRETWALL) {
                     isSecret = true;
@@ -91,17 +95,21 @@ public class GamePanel extends JPanel {
                 Coordinate newGhostCoordinate = nextGhostSquare(ghost.getId());
                 ghost.setCoord(newGhostCoordinate.getRow(), newGhostCoordinate.getColumn());
             }
-            if (isPacManSlimed() || map.getDots() == 0) {
-                System.exit(1);
+            if (map.getDots() == 0) {
+                playBack.doClick();
+            }
+            if (isPacManSlimed()) {
+                System.exit(0);
             }
             repaint();
         }
     });
 
-    GamePanel(boolean isDefault) throws Exception {
+    GamePanel(boolean isDefault, JButton playBack) throws Exception {
         int boardPixels = BOARD_SIZE * SQUARE_SIZE;
         setPreferredSize(new Dimension(boardPixels, boardPixels));
         this.isDefault = isDefault;
+        this.playBack = playBack;
         pacman = new Pacman(new Coordinate(19, 13));
         map = map.loadFile(isDefault);
         speedBoostTicks = 0;
