@@ -1,6 +1,5 @@
 package GUI;
 
-import javax.swing.JButton;
 import javax.swing.JPanel;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -15,12 +14,30 @@ import Mapcalculate.Map;
 import Mapcalculate.Spaces;
 
 import java.awt.*;
-
+/**
+ * A JPanel, troughwhich the edit function becomes visible
+ * EditPanel
+ */
 public class EditPanel extends JPanel {
+    /**
+     * The editable map.
+     * Map
+     */
     private Map map;
-    private static int SQUARE_SIZE = 20; // in pixels
+    /**
+     * The size of a single Square in pixels
+     * SQUARE_SIZE
+     */
+    private static int SQUARE_SIZE = 20;
+    /**
+     * The size of the board in squares. For example: this board is 27*27
+     * BOARD_SIZE
+     */  
     private static int BOARD_SIZE = 27;
-
+    /**
+     * The editpanel's constructor. It adds a mouselistener and loads in the map from a file. 
+     * EditPanel
+     */
     public EditPanel() {
         int boardPixels = BOARD_SIZE * SQUARE_SIZE;
         setPreferredSize(new Dimension(boardPixels, boardPixels));
@@ -57,7 +74,11 @@ public class EditPanel extends JPanel {
             }
         });
     }
-
+    /**    
+     * The class's paint function. It paints the canvas when its called. Every tile gets painted.
+     * @param g The paintable canvas.
+     * @see javax.swing.JComponent#paintComponent(java.awt.Graphics)
+     */
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
 
@@ -96,7 +117,11 @@ public class EditPanel extends JPanel {
         }
 
     }
-
+    /**
+     * A recursive function which checks if a given coordinate is reachable. If it is then it puts this coordinate in the matrix.
+     * @param coor The coordinate which needs to be reachable (or not).
+     * @param reachable The matrix which stores all reachable coordinates.
+     */
     private void dotFill(Coordinate coor, boolean[][] reachable) {
         int row = coor.getRow();
         int column = coor.getColumn();
@@ -116,7 +141,9 @@ public class EditPanel extends JPanel {
         dotFill(new Coordinate(row, column - 1), reachable);
         dotFill(new Coordinate(row, column + 1), reachable);
     }
-
+    /**
+     * This function with a given reachable matrix changes the map to display the correct places where dots need to appear. It also accounts for the given boosts.
+     */
     private void refreshDots() {
         List<Coordinate> boostList=new ArrayList<>();
         boostList.add(new Coordinate(1, 1));
@@ -161,7 +188,11 @@ public class EditPanel extends JPanel {
 
         map.setDots(dots);
     }
-
+    /**
+     * Puts a single dot on the canvas.
+     * @param g The given canvas
+     * @param coor  The coordinate where the dot needs to be put on the canvas.
+     */
     private void paintSingleDot(Graphics g, Coordinate coor) {
         g.setColor(Color.YELLOW);
         int dotSize = SQUARE_SIZE / 10;
@@ -172,7 +203,9 @@ public class EditPanel extends JPanel {
                 SQUARE_SIZE / 10);
         map.setMapCoordinate(coor, Spaces.DOT);
     }
-
+    /**
+     * Restores the displayed map back to the default, by loading it in from a file.
+     */
     public void restoreDefault() {
         try {
             this.map = this.map.loadFile(true);
@@ -182,7 +215,9 @@ public class EditPanel extends JPanel {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Saves the map to edit.txt.
+     */
     public void save() {
         try {
             map.saveFile(this.checkIfDefaultMap());
@@ -190,7 +225,11 @@ public class EditPanel extends JPanel {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Checks if the default map is displayed. If not, the edited file gets loaded in the game.
+     * @return True if the displayed map is the default map.
+     * @throws IOException
+     */
     public boolean checkIfDefaultMap() throws IOException {
         boolean temp = true;
         Spaces[][] tempMap;
@@ -209,13 +248,3 @@ public class EditPanel extends JPanel {
         return temp;
     }
 }
-/*
- * map.setMapCoordinate(new Coordinate(1, 1), Spaces.SPEED_BOOST);
- * map.setMapCoordinate(new Coordinate(1, 25), Spaces.SPEED_BOOST);
- * map.setMapCoordinate(new Coordinate(25, 1), Spaces.SPEED_BOOST);
- * map.setMapCoordinate(new Coordinate(25, 25), Spaces.SPEED_BOOST);
- * map.setMapCoordinate(new Coordinate(5, 13), Spaces.SPEED_BOOST);
- * map.setMapCoordinate(new Coordinate(9, 13), Spaces.CLEAR_BOOST);
- * map.setMapCoordinate(new Coordinate(23, 9), Spaces.CLEAR_BOOST);
- * map.setMapCoordinate(new Coordinate(23, 17), Spaces.CLEAR_BOOST);
- */

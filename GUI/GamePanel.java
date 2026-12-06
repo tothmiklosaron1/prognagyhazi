@@ -14,6 +14,10 @@ import Mapcalculate.Map;
 import Mapcalculate.Pathmap;
 import Mapcalculate.Spaces;
 
+/**
+ * The directions where pacman and the ghosts can go.
+ * Directions
+ */
 enum Directions {
     UP,
     DOWN,
@@ -21,25 +25,74 @@ enum Directions {
     RIGHT,
     STILL
 }
-
+/**
+ * a panel which stores the actual game. It implements a lot of algorythms.
+ * GamePanel
+ */
 public class GamePanel extends JPanel {
-    private static int SQUARE_SIZE = 20; // in pixels
-    private static int BOARD_SIZE = 27; // the widht and height of the board in squares
+    /**
+     * The width and heightof a square in pixels.
+     */
+    private static int SQUARE_SIZE = 20; 
+    /**
+     * The width and height of the board in squares.
+     */
+    private static int BOARD_SIZE = 27; 
+    /**
+     * The pacman object, which is controlled by the player.
+     */
     Pacman pacman;
+    /**
+     * The current direction of pacman. It needs to be stored, beacuse pacman can run into a wall, then the last valid direction needs to be played with.
+     */
     private Directions dir = Directions.STILL;
+    /**
+     * The playable map.
+     */
     private Map map;
+    /**
+     * The list of chasing ghosts.
+     */
     private List<Ghost> ghosts;
+    /**
+     * The pathmap of the map, which calculates the distance from pacman, etc...
+     */
     private Pathmap pmap;
+    /**
+     * Checks if it needs to load in the default map. True if the default map needs to be loaded in.
+     */
     private boolean isDefault;
+    /**
+     * Stores how many Timer ticks are left of the current SPEED_BOOST.
+     */
     int speedBoostTicks;
+    /**
+     * SHHHHH!!! :3
+     */
     private boolean isSecret = false;
-
+    /**
+     * Stores the 1st ghost's funky pic.
+     */
     private Image ghost0Image;
+    /**
+     * Stores the 2nd ghost's funky pic.
+     */
     private Image ghost1Image;
+    /**
+     * Stores the dot's funky pic.
+     */
     private Image dotImage;
+    /**
+     * Stores pacMan's funky pic.
+     */
     private Image pacManImage;
-
+    /**
+     * If pressed, the button returns the user into the main menu.
+     */
     private JButton playBack;
+    /**
+     * The timer, which controlls every gametick. Trough a lambdafunction, within every tick a lot of important conditions are checked.
+     */
     private final Timer movementTimer = new Timer(250, new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
@@ -104,7 +157,12 @@ public class GamePanel extends JPanel {
             repaint();
         }
     });
-
+    /**
+     * The gamePanel's constructor. It initializes the map by loading it in, ghosts, pacman, and configures every pressable key.
+     * @param isDefault True if the default Map needs to be loaded.
+     * @param playBack The playback button, which we need to press, when the game is won, and we need to go back to the main menu.
+     * @throws Exception
+     */
     GamePanel(boolean isDefault, JButton playBack) throws Exception {
         int boardPixels = BOARD_SIZE * SQUARE_SIZE;
         setPreferredSize(new Dimension(boardPixels, boardPixels));
@@ -137,7 +195,11 @@ public class GamePanel extends JPanel {
         dotImage = javax.imageio.ImageIO.read(new java.io.File("images/dot.png"));
         pacManImage = javax.imageio.ImageIO.read(new java.io.File("images/pacman.png"));
     }
-
+    /**
+     * Sets the next direction (and inputted key) up. If the next direction is invalid the current direction is stored in direction.
+     * @param key The name of the pressed key.
+     * @param newDir The next direction.
+     */
     private void setKeyUp(String key, Directions newDir) {
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), key);
 
@@ -168,7 +230,11 @@ public class GamePanel extends JPanel {
             }
         });
     }
-
+    /**
+     * Teleports pacMan to the next coordinate.
+     * @param rowDelta  The change in the row.
+     * @param columnDelta The change in the column
+     */
     private void turn(int rowDelta, int columnDelta) {
         int newPacManRow = pacman.getCoord().getRow() + rowDelta;
         int newPacManColumn = pacman.getCoord().getColumn() + columnDelta;
@@ -180,7 +246,10 @@ public class GamePanel extends JPanel {
         pacman.setCoord(newPacManRow, newPacManColumn);
     }
 
-    @Override
+    /**  
+     * Paints the canvas if called. The map and entities get painted here.
+     * @see javax.swing.JComponent#paintComponent(java.awt.Graphics)
+     */
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
 
@@ -233,7 +302,13 @@ public class GamePanel extends JPanel {
         drawCharacter(g, ghosts.get(0).getCoord(), Color.RED, ghost0Image);
         drawCharacter(g, ghosts.get(1).getCoord(), Color.PINK, ghost1Image);
     }
-
+    /**
+     * Draws the given character. 
+     * @param g The canvas onwhich the character needs to be painted.
+     * @param coord The coordinate where the entity needs to be painted.
+     * @param color The colour of the entity.
+     * @param image SHHH!!! :3
+     */
     private void drawCharacter(Graphics g, Coordinate coord, Color color, Image image) {
         int x = coord.getColumn() * SQUARE_SIZE;
         int y = coord.getRow() * SQUARE_SIZE;
@@ -246,7 +321,11 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // describes ghost ai
+    /**
+     * Determines the next valid square, where the given ghost needs to go. Different per ghost.
+     * @param ghostId The given ghost's id
+     * @return The next coordinate.
+     */
     private Coordinate nextGhostSquare(int ghostId) {
         // ghostid 0 checks the shortest path to pacman
         if (ghostId == 0) {
@@ -272,11 +351,17 @@ public class GamePanel extends JPanel {
         }
         throw new IllegalArgumentException("not good input");
     }
-
+    /**
+     * Check if pacman gets slimed on the current coordinate.
+     * @return True if slimed.
+     */
     private boolean isPacManSlimed() {
         return pacman.getCoord().equals(ghosts.get(0).getCoord()) || pacman.getCoord().equals(ghosts.get(1).getCoord());
     }
-
+    /**
+     * The ai of the id=1 ghost.
+     * @return The next coordinate of the ghost.
+     */
     private Coordinate nextPinkSquare() {
         Coordinate ghostCoordinate = ghosts.get(1).getCoord();
         Coordinate pacManCoordinate = pacman.getCoord();
@@ -329,11 +414,16 @@ public class GamePanel extends JPanel {
         }
         return toPacMan.get(1);
     }
-
+    /**
+     * Stops the timer of the game.
+     */
     public void stopGame() {
         movementTimer.stop();
     }
-
+    /**
+     * The cleardot powerup gets implemented here.
+     * @param current Clears around the current coordinate
+     */
     public void clearDots(Coordinate current) {
         for (int i = current.getRow() - 2; i <= current.getRow() + 2; i++) {
             for (int j = current.getColumn() - 2; j <= current.getColumn() + 2; j++) {

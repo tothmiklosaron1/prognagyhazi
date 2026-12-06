@@ -15,7 +15,7 @@ public class Graph {
         }
     }
     //adds neighbors list to the end of specified node
-    void fillSpecificNode(Coordinate node, List<Coordinate> neighbours){
+    public void fillSpecificNode(Coordinate node, List<Coordinate> neighbours){
         for(int i=0; i<neighbourList.size();i++){
             if(neighbourList.get(i).get(0).equals(node)){
                 neighbourList.get(i).addAll(neighbours);
@@ -49,7 +49,7 @@ public class Graph {
         }
         return Collections.emptyList();
     } 
-    List<List<Coordinate>> getneighbourList(){
+    public List<List<Coordinate>> getneighbourList(){
         return neighbourList;
     }
 }

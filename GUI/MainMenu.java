@@ -5,10 +5,19 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.*;
-
+/**
+ * The implementation of the main menu.
+ * MainMenu
+ */
 public class MainMenu {
+    /**
+     * The gamePanel needs to be an attribute, because we need to pass the isDefault boolean. This requires a dinamic setter.
+     *  */
     private GamePanel gamePanel;
-
+    /**
+     * The constructor of the mainmenu.
+     * @throws Exception
+     */
     public MainMenu() throws Exception {
         JFrame pacMan = new JFrame("PacMan");
         pacMan.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

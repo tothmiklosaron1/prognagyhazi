@@ -2,15 +2,32 @@ package Mapcalculate;
 
 import java.io.Serializable;
 
+/**
+ *  The coordinate class. It gives a navigating tool on the map.
+ * Coordinate
+ */
 public class Coordinate implements Serializable {
+    /**
+     * The given row on the map.
+     */
     private int row;
+    /**
+     * The given column on the map.
+     */
     private int column;
-
+    /**
+     * The full constructor
+     * @param row The given row
+     * @param column The given column
+     */
     public Coordinate(int row, int column) {
         this.row = row;
         this.column = column;
     }
-
+    /**
+     * 
+     * @return
+     */
     public int getRow() {
         return row;
     }
