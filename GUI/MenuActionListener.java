@@ -16,10 +16,10 @@ public class MenuActionListener implements ActionListener {
     }
     public void actionPerformed(ActionEvent e){
         if("play".equals(e.getActionCommand())){
-            card.show(current,"gamePanel");
+            card.show(current,"gameScreen");
         }
         if("edit".equals(e.getActionCommand())){
-            card.show(current, "editPanel");
+            card.show(current, "editScreen");
         }
         if("exit".equals(e.getActionCommand())){
             System.exit(0);

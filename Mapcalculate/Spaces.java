@@ -6,5 +6,6 @@ public enum Spaces {
     EMPTY,
     GHOSTDOOR,
     SPEED_BOOST,
-    CLEAR_BOOST
+    CLEAR_BOOST,
+    SECRETWALL
 }

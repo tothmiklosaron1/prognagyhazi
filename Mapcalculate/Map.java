@@ -8,14 +8,14 @@ import java.io.Serializable;
 
 import java.io.FileOutputStream;
 import java.io.ObjectOutputStream;
+
 public class Map implements Serializable {
-   
+
     private Spaces[][] map;
     private Coordinate pacManCoordinate;
     private Coordinate ghostSpawnCoordinate;
     private int dots;
-    static final int SIZE = 21;
-    
+    static final int SIZE = 27;
 
     public Map(Coordinate pacManCoordinate, Coordinate ghostSpawnCoordinate, int dots) {
         this.pacManCoordinate = pacManCoordinate;
@@ -30,18 +30,21 @@ public class Map implements Serializable {
     }
 
     public void setMapCoordinate(Coordinate coor, Spaces space) {
-        map[coor.getRow()][ coor.getColumn()]=space;
+        map[coor.getRow()][coor.getColumn()] = space;
     }
-    public void setDots(int dots){
-        this.dots=dots;
+
+    public void setDots(int dots) {
+        this.dots = dots;
     }
 
     public Spaces[][] getMap() {
         return map;
     }
-    public Spaces getSpace(Coordinate coor){
+
+    public Spaces getSpace(Coordinate coor) {
         return map[coor.getRow()][coor.getColumn()];
     }
+
     public Coordinate getPacManCoordinate() {
         return pacManCoordinate;
     }
@@ -54,41 +57,50 @@ public class Map implements Serializable {
         return dots;
     }
 
-    public boolean hasWon(){
-        return dots<=0;
+    public boolean hasWon() {
+        return dots <= 0;
     }
-    public int getSIZE(){
+
+    public int getSIZE() {
         return SIZE;
     }
-    public boolean isWalkable(Coordinate coor){
-        if(this.getSpace(coor)==Spaces.WALL || this.getSpace(coor)==Spaces.GHOSTDOOR){
+
+    public boolean isWalkable(Coordinate coor) {
+        if (this.getSpace(coor) == Spaces.WALL || this.getSpace(coor) == Spaces.GHOSTDOOR) {
             return false;
-        }
-        else{
+        } else {
             return true;
         }
     }
-    public static Map loadFile(boolean isDefault) throws Exception{
+
+    public static Map loadFile(boolean isDefault) throws Exception {
         FileInputStream file;
-        if(isDefault){
-             file=new FileInputStream("default.txt");
+        if (isDefault) {
+            file = new FileInputStream("default.txt");
+        } else {
+            file = new FileInputStream("edited.txt");
         }
-        else{   
-             file=new FileInputStream("edited.txt");
-        }
-        ObjectInputStream in=new ObjectInputStream(file);
-        
+        ObjectInputStream in = new ObjectInputStream(file);
+
         Map ret = (Map) in.readObject();
+        
+
         file.close();
         in.close();
         return ret;
     }
-    public void saveFile(boolean isDefault) throws IOException {
-    String fileName = isDefault ? "default.txt" : "edited.txt";
 
-    try (ObjectOutputStream out =
-             new ObjectOutputStream(new FileOutputStream(fileName))) {
+    public void saveFile(boolean isDefault) throws IOException {
+        FileOutputStream file;  
+        if(isDefault){
+            file=new FileOutputStream("default.txt");
+        }
+        else{
+            file=new FileOutputStream("edited.txt");
+        }
+        ObjectOutputStream out=new ObjectOutputStream(file);
         out.writeObject(this);
+        out.close();
+        file.close();
     }
-}
 }

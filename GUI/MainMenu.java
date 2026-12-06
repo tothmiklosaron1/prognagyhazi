@@ -1,11 +1,14 @@
 package GUI;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.*;
 
-
 public class MainMenu {
+    private GamePanel gamePanel;
+
     public MainMenu() throws Exception {
         JFrame pacMan = new JFrame("PacMan");
         pacMan.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -30,24 +33,71 @@ public class MainMenu {
         buttons.add(exit);
 
         menu.add(buttons);
-        boolean isDefault=false;
-        GamePanel gamePanel=new GamePanel(isDefault);
-        EditPanel editPanel=new EditPanel(isDefault);
-        main.add(menu,"menu");
-        main.add(gamePanel, "gamePanel");
-        main.add(editPanel, "editPanel");
+        JPanel gameScreen = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton playBack = new JButton("Go back to the main menu");
 
-        play.setActionCommand("play");
-        play.addActionListener(new MenuActionListener(card, main));
+        playBack.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                gamePanel.stopGame();
+                gameScreen.remove(gamePanel);
+                card.show(main, "menu");
+            }
+        });
+
+        gameScreen.add(playBack);
+
+        JPanel editScreen = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        EditPanel editPanel = new EditPanel();
+        JButton restoreDefault = new JButton("Restore to default");
+        JButton editBack = new JButton("Go back to the main menu");
+
+        restoreDefault.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                editPanel.restoreDefault();
+            }
+        });
+
+        editBack.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                editPanel.save();
+                card.show(main, "menu");
+            }
+        });
+
+        editScreen.add(editPanel);
+        editScreen.add(restoreDefault);
+        editScreen.add(editBack);
+
+        main.add(menu, "menu");
+        main.add(gameScreen, "gameScreen");
+        main.add(editScreen, "editScreen");
+
+        play.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    boolean isDefault = editPanel.checkIfDefaultMap();
+                    gamePanel = new GamePanel(isDefault);
+                    gameScreen.add(gamePanel, 0);
+                    card.show(main, "gameScreen");
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(
+                            pacMan, "A pálya betöltése sikertelen: " + ex.getMessage());
+                }
+            }
+        });
 
         edit.setActionCommand("edit");
         edit.addActionListener(new MenuActionListener(card, main));
 
         exit.setActionCommand("exit");
         exit.addActionListener(new MenuActionListener(card, main));
-        
+
         pacMan.setContentPane(main);
-        pacMan.setSize(800, 600);
+        pacMan.pack();
         pacMan.setVisible(true);
         pacMan.setResizable(false);
         pacMan.setLocationRelativeTo(null);
